@@ -387,6 +387,35 @@ void update_burst(Burst_st& burst, const TickRecord& record, const TickRecord& p
     return;
 }
 
+void generate_pressure_S(const bsn_action_group bsn_group,  pressure_S& ps){
+    pressure zb;
+    pressure zs;
+    pressure xb;
+    pressure xs;
+    pressure b;
+    pressure s;
+
+    ps.zb.money = bsn_group.buy.tail.zero.money/WAN; 
+    ps.zs.money = bsn_group.sale.tail.zero.money/WAN; 
+    
+    ps.xb.money = bsn_group.buy.tail.x.money/WAN; 
+    ps.xs.money = bsn_group.sale.tail.x.money/WAN; 
+    
+    ps.zb.gap = bsn_group.buy.tail.zero.gap*WAN; 
+    ps.zs.gap = bsn_group.sale.tail.zero.gap*WAN; 
+    
+    ps.xb.gap = bsn_group.buy.tail.x.gap*WAN; 
+    ps.xs.gap = bsn_group.sale.tail.x.gap*WAN;
+
+    ps.b = ps.zb + ps.xb;
+    ps.s = ps.zs + ps.xs;
+
+    ps.gap_p_money_b = (ps.b.gap)/(ps.b.money);
+    ps.gap_p_money_s = (ps.s.gap)/(ps.s.money);
+
+    return;
+}
+
 
 void metry_summary(const DayOutputMetrics& out, TradeCategoryStats& stats){
 
@@ -395,6 +424,8 @@ void metry_summary(const DayOutputMetrics& out, TradeCategoryStats& stats){
     const bsn_action_group& bs = out.metrics.header.total;
 
     get_slim_base(out.metrics, RecordScale::TOTAL, dump, summary);
+
+    generate_pressure_S(dump, stats.ps);
 
     stats.all_will_netin = metrics_bsn_net(out.metrics);
     stats.all_price_netin = metrics_price_net(out.metrics.header.total);

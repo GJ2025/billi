@@ -158,6 +158,8 @@ inline const std::vector<Col> signal_table_cols = {
     {"PNET-P", 6, 2, true, true},
     {"pvolume", 16},
     {"pday", 16},
+    {"Bgp", 5,2},
+    {"Sgp", 5,2},
     {"Pct0", 5, 2, true},
     {"Pct1", 5, 2, true},
     {"Top10", 12},

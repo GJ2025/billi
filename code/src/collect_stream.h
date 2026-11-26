@@ -98,6 +98,9 @@ struct pressure_S{
     pressure xs;
     pressure b;
     pressure s;
+
+    double gap_p_money_b;
+    double gap_p_money_s;
 };
 
 struct deal_on_tail_price{
@@ -225,6 +228,8 @@ struct TradeCategoryStats {
     bool all_netin = false;
     bool middle_netin = false;
 
+     pressure_S ps;
+
 };
 
 struct topN{
@@ -320,6 +325,6 @@ double metrics_bsn_net(const DailyMetrics& metrics);
 double metrics_total_money(const DailyMetrics& metrics);
 void get_daily_distributions(const DailyMetrics& metrics, DailyDistributions& result);
 double get_first_record_net(const DailyMetrics& metrics);
-
+void generate_pressure_S(const bsn_action_group bsn_group,  pressure_S& ps);
 
 #endif // COLLECT_STREAM_H

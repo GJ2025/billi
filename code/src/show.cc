@@ -377,6 +377,8 @@ void print_signal(const VectorStats& v_stats) {
 
     print_next_new(volume_adjacent_up_days, i, cols);                 
     print_next_new(price_adjacent_up_days, i, cols);
+     print_next_new(v_stats.a[0].ps.gap_p_money_b, i, cols);
+      print_next_new(v_stats.a[0].ps.gap_p_money_s, i, cols);
 
     print_next_new(v_stats.a[0].pct_change_base_925, i, cols);
     print_next_new(v_stats.a[0].pct_change_base_pre, i, cols);
@@ -529,29 +531,7 @@ void print_all_data(const std::string& date_str,
     return;
 }
 
-void generate_pressure_S(const bsn_action_group bsn_group,  pressure_S& ps){
-    pressure zb;
-    pressure zs;
-    pressure xb;
-    pressure xs;
-    pressure b;
-    pressure s;
 
-    ps.zb.money = bsn_group.buy.tail.zero.money/WAN; 
-    ps.zs.money = bsn_group.sale.tail.zero.money/WAN; 
-    
-    ps.xb.money = bsn_group.buy.tail.x.money/WAN; 
-    ps.xs.money = bsn_group.sale.tail.x.money/WAN; 
-    
-    ps.zb.gap = bsn_group.buy.tail.zero.gap*WAN; 
-    ps.zs.gap = bsn_group.sale.tail.zero.gap*WAN; 
-    
-    ps.xb.gap = bsn_group.buy.tail.x.gap*WAN; 
-    ps.xs.gap = bsn_group.sale.tail.x.gap*WAN;
-
-    ps.b = ps.zb + ps.xb;
-    ps.s = ps.zs + ps.xs;
-}
 
 void print_b_pressure_data(const std::string& date_str,  
                     const DailyMetrics& metrics, 
@@ -587,8 +567,8 @@ void print_b_pressure_data(const std::string& date_str,
     print_next_new(ps.xb.gap/ps.xb.money  , i, cols);
     print_next_new(ps.xs.gap/ps.xs.money   , i, cols);
 
-    print_next_new((ps.b.gap)/(ps.b.money)  , i, cols);
-    print_next_new((ps.s.gap)/(ps.s.money)  , i, cols);
+    print_next_new(ps.gap_p_money_b  , i, cols);
+    print_next_new(ps.gap_p_money_s  , i, cols);
 
     print_next_new((deal_summary.bsn.buy.money - deal_summary.bsn.sale.money) / WAN, i, cols);
     print_next_new((metrics_price_net(bsn_group)) / WAN, i, cols);
