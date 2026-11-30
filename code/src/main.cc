@@ -543,13 +543,19 @@ int select_stock(std::vector<DayOutputMetrics>& out_vector, VectorStats& v_stats
     return signals_from_metrics(out_vector.size(), out_vector, v_stats);
 }
 
+
 int process_single_directory(const std::string& sub_dir_path, size_t show_limit, size_t pre_day, bool print_any_way, int topN, VectorStats& v_stats) {
     int hit = 0;
+    int ret = 0;
 
     std::vector<std::string> files_to_process;
     std::vector<DayOutputMetrics> out_vector;
 
-    files_list(sub_dir_path, show_limit, pre_day, files_to_process);
+    ret = files_list(sub_dir_path, show_limit, pre_day, files_to_process);
+    if (ret < 0){
+        return ret;
+    }
+
     files_to_metrics(files_to_process, out_vector); 
 
     if (files_to_process.size() == 0 || check_and_print_date_mismatches(files_to_process, out_vector)){
@@ -633,12 +639,18 @@ void process_subdirectories(const std::string& data_dir_path, size_t show_limit,
                 continue;
             }
 
-            hits_all.all_dir++;
+            
 
             VectorStats v_stats;
 
             hits_tmp = process_single_directory(entry.path().string(), show_limit, pre_day, false, topN, v_stats);
-            if (hits_tmp !=0 ){
+            if (hits_tmp < 0){
+                continue;
+            }
+
+            hits_all.all_dir++;
+
+            if (hits_tmp > 0 ){
                 hits_all.hit_dir++;
                 hits_all.hit_rules += hits_tmp;
                 all_vector_stats.push_back(v_stats);

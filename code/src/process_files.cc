@@ -21,28 +21,8 @@
 
 namespace fs = std::filesystem;
 
-void run_preprocessing(const std::string& dir_path) {
-    
-    const char* c_env = std::getenv("c");
-    std::string script_dir = c_env ? c_env : "."; 
-    std::string script_path = (fs::path(script_dir) / "c.sh").string();
-
-    if (!fs::exists(script_path)) {
-        std::cerr << "Warning: Pre-processing script not found at: " << script_path  
-                  << "\nSkipping pre-processing stage..." << std::endl;
-    } else {
-        std::string shell_cmd = "sh " + script_path + " " + dir_path;
-        // std::cout << "Executing: " << shell_cmd << std::endl;
-        
-        int ret = std::system(shell_cmd.c_str());
-        if (ret != 0) {
-            std::cerr << "Error: Pre-processing script exited with code " << ret << std::endl;
-        } 
-    }
-}
-
 bool convert_gbk_to_utf8(const std::string& filepath) {
-    // 1. 以二进制只读方式一次性将整个文件读入内存
+
     std::ifstream ifs(filepath, std::ios::binary | std::ios::ate);
     if (!ifs.is_open()) return false;
     
@@ -58,23 +38,20 @@ bool convert_gbk_to_utf8(const std::string& filepath) {
 
     if (content.empty()) return true;
 
-    // 2. 简易轻量判断：如果是纯 ASCII 或已经含有合法的 UTF-8 特征，可快速通过
-    // （若文件绝大多数已是 UTF-8，可省去 iconv 开销）
     const unsigned char* bytes = reinterpret_cast<const unsigned char*>(content.data());
     size_t len = content.size();
     size_t ascii_count = 0;
     for (size_t i = 0; i < len; ++i) {
         if (bytes[i] <= 0x7F) ascii_count++;
     }
-    // 如果全都是 ASCII 字符，直接当成 UTF-8/文本处理，只需清洗 \r 即可（或直接跳过）
+
     if (ascii_count == len) {
-        // 检查是否存在 \r 需要替换
         if (content.find('\r') == std::string::npos) {
-            return true; // 既是纯 ASCII 又无 \r，直接跳过，零开销！
+            return true; 
         }
     }
 
-    // 3. 使用 iconv 进行转码
+
     iconv_t cd = iconv_open("UTF-8", "GBK");
     if (cd == (iconv_t)-1) return false;
 
@@ -94,7 +71,6 @@ bool convert_gbk_to_utf8(const std::string& filepath) {
 
     size_t converted_size = original_outsize - outbytesleft;
 
-    // 4. 高效处理 \r 转 \n（在内存中构建结果，而不是逐个字节写磁盘）
     std::string final_content;
     final_content.reserve(converted_size);
     
@@ -103,14 +79,13 @@ bool convert_gbk_to_utf8(const std::string& filepath) {
         if (c == '\r') {
             final_content.push_back('\n');
             if (i + 1 < converted_size && outbuf[i + 1] == '\n') {
-                i++; // 跳过紧跟的 \n，避免双换行
+                i++; 
             }
         } else {
             final_content.push_back(c);
         }
     }
-
-    // 5. 一次性将处理后的数据写回文件（块写入，速度极快）
+ 
     std::ofstream ofs(filepath, std::ios::binary | std::ios::trunc);
     if (!ofs.is_open()) return false;
     ofs.write(final_content.data(), final_content.size());
@@ -118,9 +93,22 @@ bool convert_gbk_to_utf8(const std::string& filepath) {
     return true;
 }
 
-int files_list(const std::string& dir_path, size_t end_left_0, size_t end_left_1, std::vector<std::string>& files_to_process) {
+std::string getDateOffset(int offsetDays = 0) {
+    // 1 天 = 24 小时；offsetDays = 1 表示往前推 1 天（昨天）
+    using Days = std::chrono::duration<long long, std::ratio<86400>>;
+    auto target_tp = std::chrono::system_clock::now() - Days(offsetDays);
 
-    // run_preprocessing(dir_path);
+    std::time_t target_t = std::chrono::system_clock::to_time_t(target_tp);
+
+    std::tm tm_buf{};
+    localtime_r(&target_t, &tm_buf);
+
+    std::ostringstream oss;
+    oss << std::put_time(&tm_buf, "%Y-%m-%d");
+    return oss.str();
+}
+
+int files_list(const std::string& dir_path, size_t end_left_0, size_t end_left_1, std::vector<std::string>& files_to_process) {
 
     if (!fs::exists(dir_path) || !fs::is_directory(dir_path)) {
         std::cerr << "Error: Invalid directory path: " << dir_path << std::endl;
@@ -139,6 +127,14 @@ int files_list(const std::string& dir_path, size_t end_left_0, size_t end_left_1
     if (files_to_process.empty()) {
         std::cout << "Info: No valid .txt data files found. IN " << dir_path <<std::endl;
         return -1; 
+    }
+
+    const auto& backfile = files_to_process.back();
+    std::string data_str = extract_date_from_filename(backfile);
+    std::string pre_day_str = getDateOffset(0);
+
+    if (data_str != pre_day_str){
+        return -2;
     }
 
     if (end_left_0 == 0){
@@ -192,7 +188,6 @@ void dir_map_code(const std::string& data_dir_path, std::unordered_map<std::stri
             files_list(entry.path().string(), 1, 0, files_to_process);
 
             if (files_to_process.size() != 0){
-                // std::cout << entry.path().string() << "            :             " << extract_stock_code(files_to_process[0]) << std::endl;
                 code_path_map[extract_stock_code(files_to_process[0])] = entry.path().string(); 
             }
         }
@@ -212,21 +207,18 @@ void process_files_IN_ALL(const std::vector<std::string>& files_to_process, cons
         if (it != code_2_path.end()) {
             std::cout << "Match found - Code: " << code << " -> File: " << file_path << "," << it->second << std::endl;
 
-            // 构造目标文件路径（目标目录 + 原文件名）
             fs::path src_path(file_path);
             fs::path dest_path = fs::path(it->second) / src_path.filename();
 
             std::error_code ec;
 
-            // 尝试直接移动（如果目标存在，某些系统下 rename 可能报错，先安全移除目标文件）
             if (fs::exists(dest_path, ec)) {
                 fs::remove(dest_path, ec);
             }
 
-            // 执行移动操作 (rename)
             fs::rename(src_path, dest_path, ec);
             if (ec) {
-                // 如果跨分区/挂载点导致 rename 失败，则使用 复制覆盖 + 删除原文件 的方式
+
                 fs::copy_file(src_path, dest_path, fs::copy_options::overwrite_existing, ec);
                 if (!ec) {
                     fs::remove(src_path, ec);
