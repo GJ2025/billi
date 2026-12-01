@@ -129,13 +129,13 @@ int files_list(const std::string& dir_path, size_t end_left_0, size_t end_left_1
         return -1; 
     }
 
-    const auto& backfile = files_to_process.back();
-    std::string data_str = extract_date_from_filename(backfile);
-    std::string pre_day_str = getDateOffset(0);
+    // const auto& backfile = files_to_process.back();
+    // std::string data_str = extract_date_from_filename(backfile);
+    // std::string pre_day_str = getDateOffset(0);
 
-    if (data_str != pre_day_str){
-        return -2;
-    }
+    // if (data_str != pre_day_str){
+    //     return -2;
+    // }
 
     if (end_left_0 == 0){
         return 0;
