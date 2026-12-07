@@ -168,6 +168,7 @@ void metry_vector_summary(const std::vector<DayOutputMetrics>& out_vector, Vecto
 
         stats.a[i].all_netin = stats.a[i].all_will_netin > 0 && stats.a[i].all_price_netin > 0 && stats.a[i].all_will_netin_pct > 0 && stats.a[i].all_price_netin_pct > 0;
         stats.a[i].middle_netin = stats.a[i].strip_will_netin > 0 && stats.a[i].strip_price_netin > 0 && stats.a[i].strip_will_netin_pct > 0 && stats.a[i].strip_price_netin_pct > 0;
+        // stats.a[i].middle_netin = stats.a[i].strip_will_netin > 0 && stats.a[i].strip_price_netin > 0 ;
     }
 
     for (i = 1; i < 5 ; i++){

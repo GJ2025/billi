@@ -42,6 +42,7 @@ int signals_from_metrics(size_t size, const std::vector<DayOutputMetrics>& out_v
 
 int Check_sub_condition(VectorStats& v_stats){
 
+
     bool fld = v_stats.price_day_adjacent[0] < 0 && v_stats.volume_day_adjacent[0] > 0;
 
     const TradeCategoryStats& a0 = v_stats.a[0];
@@ -57,16 +58,16 @@ int Check_sub_condition(VectorStats& v_stats){
         },
         {
             !fld && a0.all_netin && a0.pct_change_base_pre < 0,
-            "abnormal_all"
+            "A"
         },
         {
             !fld && a0.middle_netin && a0.pct_change_base_925 < 0,
-            "abnormal_middle"
+            "M"
         },
-        {
-            !fld && a0.all_netin && a0.pct_change_base_pre < 0 && a0.middle_netin && a0.pct_change_base_925 < 0,
-            "abnormal_FULL"
-        },
+        // {
+        //     !fld && a0.all_netin && a0.pct_change_base_pre < 0 && a0.middle_netin && a0.pct_change_base_925 < 0,
+        //     "abnormal_FULL"
+        // },
         // {
         //     v_stats.N.net > 0 &&  v_stats.N.b > v_stats.N.s+1 && a0.pct_change_base_pre < -1.0 &&  a0.pct_change_base_925 < -1.0,
         //     top10show(v_stats.N)
