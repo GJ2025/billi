@@ -21,78 +21,6 @@
 
 namespace fs = std::filesystem;
 
-bool convert_gbk_to_utf8(const std::string& filepath) {
-
-    std::ifstream ifs(filepath, std::ios::binary | std::ios::ate);
-    if (!ifs.is_open()) return false;
-    
-    std::streamsize size = ifs.tellg();
-    ifs.seekg(0, std::ios::beg);
-
-    std::string content;
-    content.resize(size);
-    if (!ifs.read(&content[0], size)) {
-        return false;
-    }
-    ifs.close();
-
-    if (content.empty()) return true;
-
-    const unsigned char* bytes = reinterpret_cast<const unsigned char*>(content.data());
-    size_t len = content.size();
-    size_t ascii_count = 0;
-    for (size_t i = 0; i < len; ++i) {
-        if (bytes[i] <= 0x7F) ascii_count++;
-    }
-
-    if (ascii_count == len) {
-        if (content.find('\r') == std::string::npos) {
-            return true; 
-        }
-    }
-
-
-    iconv_t cd = iconv_open("UTF-8", "GBK");
-    if (cd == (iconv_t)-1) return false;
-
-    char* inbuf = const_cast<char*>(content.data());
-    size_t inbytesleft = content.size();
-    
-    std::vector<char> outbuf(inbytesleft * 3 + 256);
-    char* outptr = outbuf.data();
-    size_t outbytesleft = outbuf.size();
-    size_t original_outsize = outbytesleft;
-
-    if (iconv(cd, &inbuf, &inbytesleft, &outptr, &outbytesleft) == (size_t)-1) {
-        iconv_close(cd);
-        return false;
-    }
-    iconv_close(cd);
-
-    size_t converted_size = original_outsize - outbytesleft;
-
-    std::string final_content;
-    final_content.reserve(converted_size);
-    
-    for (size_t i = 0; i < converted_size; ++i) {
-        char c = outbuf[i];
-        if (c == '\r') {
-            final_content.push_back('\n');
-            if (i + 1 < converted_size && outbuf[i + 1] == '\n') {
-                i++; 
-            }
-        } else {
-            final_content.push_back(c);
-        }
-    }
- 
-    std::ofstream ofs(filepath, std::ios::binary | std::ios::trunc);
-    if (!ofs.is_open()) return false;
-    ofs.write(final_content.data(), final_content.size());
-    
-    return true;
-}
-
 std::string getDateOffset(int offsetDays = 0) {
     // 1 天 = 24 小时；offsetDays = 1 表示往前推 1 天（昨天）
     using Days = std::chrono::duration<long long, std::ratio<86400>>;
@@ -199,22 +127,6 @@ void dir_map_code(const std::string& data_dir_path, std::unordered_map<std::stri
 
 }
 
-std::string get_current_date_yyyymmdd() {
-    auto now = std::chrono::system_clock::now();
-    std::time_t now_c = std::chrono::system_clock::to_time_t(now);
-
-    std::tm tm_buf{};
-#if defined(_WIN32)
-    localtime_s(&tm_buf, &now_c);
-#else
-    localtime_r(&now_c, &tm_buf);
-#endif
-
-    std::ostringstream oss;
-    oss << std::put_time(&tm_buf, "%Y%m%d");
-    return oss.str();
-}
-
 
 void process_files_IN_ALL(const std::vector<std::string>& files_to_process, const std::unordered_map<std::string, std::string>& code_2_path) {
     for (const auto& file_path : files_to_process) {
@@ -229,7 +141,7 @@ void process_files_IN_ALL(const std::vector<std::string>& files_to_process, cons
 
             fs::path src_path(file_path);
             fs::path dest_path = fs::path(it->second) / src_path.filename();
-            
+
             std::error_code ec;
 
             if (fs::exists(dest_path, ec)) {

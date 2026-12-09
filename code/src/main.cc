@@ -671,11 +671,58 @@ void process_subdirectories(const std::string& data_dir_path, size_t show_limit,
     print__headers(getHitsSummary(hits_all), signal_table_cols);
 }
 
+std::string get_current_date_yyyymmdd() {
+    auto now = std::chrono::system_clock::now();
+    std::time_t now_c = std::chrono::system_clock::to_time_t(now);
+
+    std::tm tm_buf{};
+#if defined(_WIN32)
+    localtime_s(&tm_buf, &now_c);
+#else
+    localtime_r(&now_c, &tm_buf);
+#endif
+
+    std::ostringstream oss;
+    oss << std::put_time(&tm_buf, "%Y%m%d");
+    return oss.str();
+}
+
+void process_ETF(){
+    std::string file_path = "/home/guoj/data/ALL/Table.txt";
+    std::string dest_file = "/home/guoj/data/Table/" + get_current_date_yyyymmdd() + "_table.txt";
+
+    fs::path src_path(file_path);
+    fs::path dest_path(dest_file);
+
+    std::error_code ec;
+
+    if (fs::exists(dest_path, ec)) {
+       return;
+    }
+
+    convert_gbk_to_utf8(src_path);
+
+    fs::rename(src_path, dest_path, ec);
+    if (ec) {
+        fs::copy_file(src_path, dest_path, fs::copy_options::overwrite_existing, ec);
+        if (!ec) {
+            fs::remove(src_path, ec);
+        } else {
+            std::cerr << "Error moving file: " << ec.message() << src_path << ":" << dest_path<<std::endl;
+        }
+    }
+
+    return;
+
+}
+
+
 int main(int argc, char* argv[]) {
 
     file2out_st file2out;
     
-    
+    process_ETF();
+
     files_list(FILE_BUFF, 0, 0, buffered_files);
     dir_map_code("/home/guoj/data", code_path_map);
     process_files_IN_ALL(buffered_files, code_path_map);
