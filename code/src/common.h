@@ -1,9 +1,6 @@
 #ifndef COMMON_H
 #define COMMON_H
 
-#include <cctype>
-#include <cstdlib>   
-#include <unistd.h>
 #include <cstddef>
 #include <fstream>
 #include <iconv.h>
@@ -12,7 +9,6 @@
 #include <iostream>
 #include <filesystem>
 #include <iconv.h>
-#include <span>
 #include <vector>
 #include <string>
 #include <unordered_map>
