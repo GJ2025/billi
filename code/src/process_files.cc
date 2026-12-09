@@ -188,7 +188,9 @@ void dir_map_code(const std::string& data_dir_path, std::unordered_map<std::stri
             files_list(entry.path().string(), 1, 0, files_to_process);
 
             if (files_to_process.size() != 0){
-                code_path_map[extract_stock_code(files_to_process[0])] = entry.path().string(); 
+                std::string key = extract_stock_code(files_to_process[0]);
+                std::string value = entry.path().string();
+                code_path_map[key] = value; 
             }
         }
     }
@@ -197,11 +199,29 @@ void dir_map_code(const std::string& data_dir_path, std::unordered_map<std::stri
 
 }
 
+std::string get_current_date_yyyymmdd() {
+    auto now = std::chrono::system_clock::now();
+    std::time_t now_c = std::chrono::system_clock::to_time_t(now);
+
+    std::tm tm_buf{};
+#if defined(_WIN32)
+    localtime_s(&tm_buf, &now_c);
+#else
+    localtime_r(&now_c, &tm_buf);
+#endif
+
+    std::ostringstream oss;
+    oss << std::put_time(&tm_buf, "%Y%m%d");
+    return oss.str();
+}
+
 
 void process_files_IN_ALL(const std::vector<std::string>& files_to_process, const std::unordered_map<std::string, std::string>& code_2_path) {
     for (const auto& file_path : files_to_process) {
         std::string code = extract_stock_code(file_path);
-        if (code.empty()) continue;
+        if (code.empty()){
+          continue;  
+        }
 
         auto it = code_2_path.find(code);
         if (it != code_2_path.end()) {
@@ -209,7 +229,7 @@ void process_files_IN_ALL(const std::vector<std::string>& files_to_process, cons
 
             fs::path src_path(file_path);
             fs::path dest_path = fs::path(it->second) / src_path.filename();
-
+            
             std::error_code ec;
 
             if (fs::exists(dest_path, ec)) {

@@ -171,15 +171,18 @@ void metry_vector_summary(const std::vector<DayOutputMetrics>& out_vector, Vecto
         // stats.a[i].middle_netin = stats.a[i].strip_will_netin > 0 && stats.a[i].strip_price_netin > 0 ;
     }
 
-    for (i = 0; i < 5 ; i++){
-        if (stats.a[i].pct_change_base_pre > 0){
-             stats.money_in_and_price_up_nt = 0;
-             break;
-        }
+    for (i = 5; i > 1 ; i--){
+        size_t j = i-1;
 
-        if (stats.a[i].all_netin && stats.a[i].pct_change_base_pre <= 0){
+        if (stats.a[j].pct_change_base_pre > 0){
+             stats.money_in_and_price_up_nt = 0;
+        }else if (stats.a[j].all_netin && stats.a[j].pct_change_base_pre <= 0){
             stats.money_in_and_price_up_nt++;
         }
+    }
+
+    if (stats.a[0].pct_change_base_pre > 0){
+        stats.money_in_and_price_up_nt = 0;
     }
 
     dig_topN(out_vector[0].top10, stats.N, topN);
