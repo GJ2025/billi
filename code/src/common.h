@@ -160,5 +160,9 @@ inline std::string extract_date_from_filename(const std::string& filename) {
     return (pure_name.length() >= 10) ? pure_name.substr(0, 10) : pure_name;
 }
 
+inline std::string extract_filename(const std::string& filepath) {
+    return std::filesystem::path(filepath).filename().string();
+}
+
 bool convert_gbk_to_utf8(const std::string& filepath);
 #endif // COMMON_H

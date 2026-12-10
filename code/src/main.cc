@@ -24,6 +24,8 @@
 #include "collect_stream.h"
 #include "sig.h"
 #include "statics.h"
+#include "etf.h"
+
 
 #define PRICE_THRESHOLD 0.05
 std::vector<std::string> buffered_files;
@@ -687,9 +689,13 @@ std::string get_current_date_yyyymmdd() {
     return oss.str();
 }
 
-void process_ETF(){
+std::string ETF_DIR = "/home/guoj/data/Table/";
+
+void process_ETF_current_file(){
+
     std::string file_path = "/home/guoj/data/ALL/Table.txt";
-    std::string dest_file = "/home/guoj/data/Table/" + get_current_date_yyyymmdd() + "_table.txt";
+    
+    std::string dest_file = ETF_DIR + get_current_date_yyyymmdd() + "_table.txt";
 
     fs::path src_path(file_path);
     fs::path dest_path(dest_file);
@@ -697,7 +703,7 @@ void process_ETF(){
     std::error_code ec;
 
     if (fs::exists(dest_path, ec)) {
-       return;
+       return ;
     }
 
     convert_gbk_to_utf8(src_path);
@@ -712,7 +718,23 @@ void process_ETF(){
         }
     }
 
-    return;
+    return ;
+}
+
+int  process_ETF(){
+    int ret = 0;
+    process_ETF_current_file();
+
+    std::vector<std::string> files_to_process;
+
+    ret = files_list(ETF_DIR, 0, 0, files_to_process);
+    if (ret < 0){
+        return ret;
+    }
+
+    files_to_etfs(files_to_process);
+
+    return 0;
 
 }
 
