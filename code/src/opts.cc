@@ -4,6 +4,7 @@
 bool ProgramOptions::* const flags[FLAGS_NUM] = {
     &ProgramOptions::show_all,
     &ProgramOptions::show_b_pressure,
+    &ProgramOptions::show_etf,
     &ProgramOptions::show_will,
     &ProgramOptions::show_price,
     &ProgramOptions::show_super,
@@ -23,7 +24,7 @@ bool ProgramOptions::* const flags[FLAGS_NUM] = {
 //  ./bin/parse_tick -t -N 90 -I 5 -d  $d/chuanheng -a > $s/a.txt
 int parse_opt(int argc, char* argv[], ProgramOptions& opts){
     int opt;
-    while ((opt = getopt(argc, argv, "aAbd:D:wpl:tTN:I:hH:M:r:R:SP:")) != -1) {
+    while ((opt = getopt(argc, argv, "aAbd:D:Ewpl:tTN:I:hH:M:r:R:SP:")) != -1) {
         switch (opt) {
             case 'a': opts.show_all = true; break;
             case 'A': opts.show_sz = true; break;
@@ -32,6 +33,7 @@ int parse_opt(int argc, char* argv[], ProgramOptions& opts){
 
             case 'd': opts.lvmeng_dir_path = optarg; break;
             case 'D': opts.data_dir_path = optarg; break;
+            case 'E': opts.show_etf = optarg; break;
             case 'P': opts.pre_day = std::stoi(optarg); break;
 
             case 'w': opts.show_will = true; break;

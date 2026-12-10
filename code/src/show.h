@@ -35,6 +35,8 @@ void print_bodys(const ProgramOptions& opts,
                 const DailyMetrics& metrics, 
                 const DailyMetrics& pre_metrics,  PrintWhat what,  const Top_st& top10); 
 
+void print_etf_data(const struct etf& abc,  const std::vector<Col>& cols);
+
 void print_tseq_sz(const std::string& date, DailyMetrics& metrics, std::vector<DailyMetrics>& all_metrics);
 
 #endif // SHOW_H

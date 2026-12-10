@@ -12,6 +12,7 @@ struct ProgramOptions {
     bool show_price = false;
     bool show_all = false;
     bool show_b_pressure = false;
+    bool show_etf = false;
     bool show_will = false;
     bool show_super = false;
     bool show_big = false;
@@ -45,7 +46,7 @@ struct ProgramOptions {
     }
 };
 
-#define FLAGS_NUM 15
+#define FLAGS_NUM 16
 
 
 int parse_opt(int argc, char* argv[], ProgramOptions& opts);

@@ -744,7 +744,11 @@ int main(int argc, char* argv[]) {
 
     file2out_st file2out;
     
-    process_ETF();
+    
+    if (opts.show_etf){
+        process_ETF();
+        return 0;
+    }
 
     files_list(FILE_BUFF, 0, 0, buffered_files);
     dir_map_code("/home/guoj/data", code_path_map);

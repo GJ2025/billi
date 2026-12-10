@@ -1,5 +1,6 @@
 #include "common.h"
 #include "etf.h"
+#include "show.h"
 
 void read_etf_records(const std::string& filename, etfs& pool) {
     std::ifstream infile(filename);
@@ -46,25 +47,32 @@ void files_to_etfs(const std::vector<std::string>& files_to_process, etfs& pool)
 
     }
 
-    // for (const auto& [code, records] : pool.items) {
-    //     std::cout << "=== 代码: " << code << " (共 " << records.size() << " 条记录) ===\n";
+    for (const auto& [code, records] : pool.items) {
+         print__headers("etf", etf_table_cols);
 
-    //     // 遍历该代码下的所有日度记录（内层遍历 std::vector<etf>）
-    //     for (const auto& rec : records) {
-    //         std::cout << "  日期: " << rec.yymmdd
-    //                 << " | 名称: " << rec.name
-    //                 << " | 现价: " << rec.price
-    //                 << " | 涨幅: " << rec.pct_chg << "%"
-    //                 << " | 涨跌: " << rec.change
-    //                 << " | 总股本: ";
-    //         if (rec.total_share.has_value()) {
-    //             std::cout << *rec.total_share;
-    //         } else {
-    //             std::cout << "--";
-    //         }
-    //         std::cout << "\n";
-    //     }
-    // }
+        // 遍历该代码下的所有日度记录（内层遍历 std::vector<etf>）
+        for (const auto& rec : records) {
+
+            print_etf_data(rec, etf_table_cols);
+
+            // std::cout << "  日期: " << rec.yymmdd
+            //         << " | 名称: " << rec.name
+            //         << " | 现价: " << rec.price
+            //         << " | 涨幅: " << rec.pct_chg << "%"
+            //         << " | 涨跌: " << rec.change
+            //         << " | 总股本: ";
+            // if (rec.total_share.has_value()) {
+            //     std::cout << *rec.total_share;
+            // } else {
+            //     std::cout << "--";
+            // }
+            // std::cout << "\n";
+        }
+
+
+
+         print__headers("etf", etf_table_cols);
+    }
 
     return;
 }

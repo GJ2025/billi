@@ -1,5 +1,6 @@
 #include "collect_stream.h"
 #include "show.h"
+#include "etf.h"
 
 template<typename T>
 inline void print_next_new(const T& val, int& index, const std::vector<Col>& cols) {
@@ -589,6 +590,23 @@ void print_b_pressure_data(const std::string& date_str,
     return;
 }
 
+void print_etf_data(const struct etf& abc,  
+                    const std::vector<Col>& cols) {
+
+    int i = 0;
+
+    std::cout << std::left << std::fixed << std::setprecision(2);
+
+    print_next_new(abc.yymmdd, i, cols);
+    print_next_new(abc.name, i, cols);
+    print_next_new(abc.name, i, cols);
+
+
+    std::cout << std::endl;
+
+    return;
+}
+
 
 
 void print_top(const std::string& date_str, const DailyMetrics& metrics, const DailyMetrics& pre_metrics, const Top_st& top10, const std::vector<Col>& cols, int N) {
@@ -665,6 +683,10 @@ void print_headers(const ProgramOptions& opts, PrintWhat what) {
     
     if (opts.show_b_pressure){
         print__headers("b_pressure", data_b_pressure_table_cols);
+    }
+
+    if (opts.show_etf){
+        print__headers("etf", etf_table_cols);
     }
 
     if (opts.show_will){
