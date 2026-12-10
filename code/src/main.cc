@@ -723,6 +723,7 @@ void process_ETF_current_file(){
 
 int  process_ETF(){
     int ret = 0;
+    etfs pool;
     process_ETF_current_file();
 
     std::vector<std::string> files_to_process;
@@ -732,7 +733,7 @@ int  process_ETF(){
         return ret;
     }
 
-    files_to_etfs(files_to_process);
+    files_to_etfs(files_to_process, pool);
 
     return 0;
 

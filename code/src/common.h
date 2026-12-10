@@ -161,7 +161,12 @@ inline std::string extract_date_from_filename(const std::string& filename) {
 }
 
 inline std::string extract_filename(const std::string& filepath) {
-    return std::filesystem::path(filepath).filename().string();
+    std::string filename = std::filesystem::path(filepath).filename().string();
+    size_t pos = filename.find('_');
+    if (pos == std::string::npos) {
+        return ""; // 没有找到 '_'，按需也可返回原字符串或空串
+    }
+    return filename.substr(0, pos);
 }
 
 bool convert_gbk_to_utf8(const std::string& filepath);
