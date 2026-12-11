@@ -599,7 +599,7 @@ void print_etf_data(const struct etf& abc,
 
     print_next_new(abc.yymmdd, i, cols);
     print_next_new(abc.name, i, cols);
-    print_next_new(abc.name, i, cols);
+    print_next_new(abc.total_share/YI, i, cols);
 
 
     std::cout << std::endl;

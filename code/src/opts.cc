@@ -33,7 +33,7 @@ int parse_opt(int argc, char* argv[], ProgramOptions& opts){
 
             case 'd': opts.lvmeng_dir_path = optarg; break;
             case 'D': opts.data_dir_path = optarg; break;
-            case 'E': opts.show_etf = optarg; break;
+            case 'E': opts.show_etf = true; break;
             case 'P': opts.pre_day = std::stoi(optarg); break;
 
             case 'w': opts.show_will = true; break;

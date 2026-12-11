@@ -743,12 +743,6 @@ int  process_ETF(){
 int main(int argc, char* argv[]) {
 
     file2out_st file2out;
-    
-    
-    if (opts.show_etf){
-        process_ETF();
-        return 0;
-    }
 
     files_list(FILE_BUFF, 0, 0, buffered_files);
     dir_map_code("/home/guoj/data", code_path_map);
@@ -756,6 +750,11 @@ int main(int argc, char* argv[]) {
 
     if (parse_opt(argc, argv, opts) != 0){
         return 1;
+    }
+
+    if (opts.show_etf){
+        process_ETF();
+        return 0;
     }
 
     if (opts.check_Dir()){

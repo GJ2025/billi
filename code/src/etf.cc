@@ -2,6 +2,10 @@
 #include "etf.h"
 #include "show.h"
 
+bool has_etf(std::string_view name) {
+    return name.find("ETF") != std::string_view::npos;
+}
+
 void read_etf_records(const std::string& filename, etfs& pool) {
     std::ifstream infile(filename);
     std::string line;
@@ -24,6 +28,14 @@ void read_etf_records(const std::string& filename, etfs& pool) {
         etf record;
         
         if (ss >> record) {
+            if (record.total_share == 0.0){
+                continue;
+            }
+
+            if (!has_etf(record.name)){
+                continue;
+            }
+
             record.yymmdd = yymmdd;
             pool.insert(record.code, record);
         } else {
@@ -71,7 +83,7 @@ void files_to_etfs(const std::vector<std::string>& files_to_process, etfs& pool)
 
 
 
-         print__headers("etf", etf_table_cols);
+        //  print__headers("etf", etf_table_cols);
     }
 
     return;

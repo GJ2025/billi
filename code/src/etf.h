@@ -13,31 +13,31 @@
 #include <algorithm>
 #include <vector>
 #include <string>
+#include <charconv>
+#include <istream>
+
 
 struct etf {
-    std::string yymmdd;                 // 日期，例如 "20261208"
-    std::string code;                   // 代码，例如 "SH510500"
-    std::string name;                   // 名称
-    double pct_chg = 0.0;               // 涨幅%
-    double price = 0.0;                 // 现价
-    double change = 0.0;                // 涨跌
-    std::optional<double> total_share;  // 总股本；"--" 时为 std::nullopt
+    std::string yymmdd;       // 日期，例如 "20261208"
+    std::string code;         // 代码，例如 "SH510500"
+    std::string name;         // 名称
+    double pct_chg = 0.0;     // 涨幅%
+    double price = 0.0;       // 现价
+    double change = 0.0;      // 涨跌
+    double total_share = 0.0; // 总股本；非数字或缺失时为 0.0
 
     friend std::istream& operator>>(std::istream& is, etf& record) {
+        record.total_share = 0.0;
         std::string share_token;
         if (is >> record.code >> record.name >> record.pct_chg >> record.price >> record.change) {
             if (is >> share_token) {
-                if (share_token == "--") {
-                    record.total_share = std::nullopt;
-                } else {
-                    try {
-                        record.total_share = std::stod(share_token);
-                    } catch (...) {
-                        record.total_share = std::nullopt;
-                    }
+                double val = 0.0;
+                const char* begin = share_token.data();
+                const char* end = begin + share_token.size();
+                auto [ptr, ec] = std::from_chars(begin, end, val);
+                if (ec == std::errc{} && ptr == end) {
+                    record.total_share = val;
                 }
-            } else {
-                record.total_share = std::nullopt;
             }
         }
         return is;
