@@ -177,6 +177,12 @@ struct DailyMetrics {
     double this_1457_pirce = 0.0;
     double avg_price = 0.0;
     double all_money = 0.0;
+
+    double low_price = 0.0;
+    double high_price = 0.0;
+
+    double pct_price_close_2_low = 0.0;
+
     size_t all_volume = 0.0;
 
     deal_bsn am_bsn;
@@ -271,6 +277,7 @@ struct DayOutputMetrics {
     double start_change = 0.0;
     double avg_pct_change = 0.0;
     double historical_total_inflow = 0.0;
+    double pct_price_close_2_low = 0.0;
     
     DailyMetrics middle_metrics;
     DailyMetrics metrics;

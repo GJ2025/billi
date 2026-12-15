@@ -510,6 +510,7 @@ void print_all_data(const std::string& date_str,
 
     // std::cout << std::left << std::fixed << std::setprecision(3);
     print_next_new(avg_price, i, cols);
+    print_next_new(metrics.pct_price_close_2_low, i, cols);
 
     // std::cout << std::left << std::fixed << std::setprecision(1);
     print_next_new(get_first_record_net(metrics), i, cols);
@@ -517,6 +518,9 @@ void print_all_data(const std::string& date_str,
     // std::cout << std::left << std::fixed << std::setprecision(2);
     print_next_new(start_change, i, cols);
     print_next_new(avg_pct_change, i, cols);
+
+
+
     print_next_new(am_metrics.closing_price, i, cols);
     print_next_new(am_pct_change, i, cols);
     print_next_new((metrics.closing_price - avg_price)/avg_price, i, cols);

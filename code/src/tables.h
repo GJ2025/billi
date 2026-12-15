@@ -271,7 +271,8 @@ static const std::vector<Col> data_all_table_cols = {
 
     {"NET/Money", 9, 1, true, false},        
 
-    {"AvgP", 7, 2, false, true},             
+    {"AvgP", 7, 2, false, true}, 
+    {"lowDis", 7, 2, false, true},             
     {"1st", 10, 2, true, true},              
     {"Star%", 5, 2, true, true},             
     {"Avg%", 5, 2, true, false},             

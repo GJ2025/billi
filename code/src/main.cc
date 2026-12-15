@@ -161,6 +161,14 @@ void update_metrics_by_record(DailyMetrics& metrics, const TickRecord& record){
 
     metrics.avg_price = metrics.all_money / metrics.all_volume;
 
+    if (metrics.low_price == 0.0 || record.price <= metrics.low_price ){
+        metrics.low_price = record.price;
+    } 
+
+    if (metrics.high_price == 0.0 || record.price >= metrics.high_price){
+        metrics.high_price = record.price;
+    } 
+
     return;
 }
 
@@ -336,6 +344,7 @@ void process_out(DayOutputMetrics& out, DayOutputMetrics& prev_out){
         }
 
         out.pct_change_base_925 = pct(out.metrics.closing_price, out.metrics.daily_first_record.price);
+        out.pct_price_close_2_low = out.metrics.pct_price_close_2_low = pct_base((out.metrics.closing_price - out.metrics.low_price), (out.metrics.high_price - out.metrics.low_price));
 
         return;
 }
