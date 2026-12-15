@@ -17,6 +17,24 @@
 #include <istream>
 
 
+namespace {
+
+            double parse_or_zero(std::string_view token) {
+                if (token.empty() || token == "--") {
+                    return 0.0;
+                }
+                if (token.front() == '+') {
+                    token.remove_prefix(1);
+                }
+                double val = 0.0;
+                const char* begin = token.data();
+                const char* end = begin + token.size();
+                auto [ptr, ec] = std::from_chars(begin, end, val);
+                return (ec == std::errc{} && ptr == end) ? val : 0.0;
+            }
+
+} // namespace
+
 struct etf {
     std::string yymmdd;       // 日期，例如 "20261208"
     std::string code;         // 代码，例如 "SH510500"
@@ -27,22 +45,22 @@ struct etf {
     double total_share = 0.0; // 总股本；非数字或缺失时为 0.0
 
     friend std::istream& operator>>(std::istream& is, etf& record) {
+        record.pct_chg = 0.0;
+        record.price = 0.0;
+        record.change = 0.0;
         record.total_share = 0.0;
-        std::string share_token;
-        if (is >> record.code >> record.name >> record.pct_chg >> record.price >> record.change) {
-            if (is >> share_token) {
-                double val = 0.0;
-                const char* begin = share_token.data();
-                const char* end = begin + share_token.size();
-                auto [ptr, ec] = std::from_chars(begin, end, val);
-                if (ec == std::errc{} && ptr == end) {
-                    record.total_share = val;
-                }
-            }
+
+        std::string pct_token, price_token, change_token, share_token;
+        if (is >> record.code >> record.name >> pct_token >> price_token >> change_token >> share_token) {
+            record.pct_chg = parse_or_zero(pct_token);
+            record.price = parse_or_zero(price_token);
+            record.change = parse_or_zero(change_token);
+            record.total_share = parse_or_zero(share_token);
         }
         return is;
     }
 };
+
 
 struct etfs {
     std::map<std::string, std::vector<etf>> items;

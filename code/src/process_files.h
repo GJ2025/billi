@@ -19,6 +19,7 @@ inline bool dir_check_should_skip_directory(const std::string& dir_name) {
            || dir_name.find("tseq_show") != std::string::npos
            || dir_name.find("shangzheng") != std::string::npos
            || dir_name.find("shenzheng") != std::string::npos
+           || dir_name.find("Table") != std::string::npos
            || dir_name.find("ALL") != std::string::npos;
 }
 
