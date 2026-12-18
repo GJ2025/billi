@@ -71,9 +71,10 @@ int files_list(const std::string& dir_path, size_t end_left_0, size_t end_left_1
 
     if (files_to_process.size() > end_left_0){
         files_to_process.assign(files_to_process.end() - end_left_0, files_to_process.end() - end_left_1);   
-    }else {
+    }else if (files_to_process.size() > end_left_1){
         files_to_process.assign(files_to_process.begin()  , files_to_process.end() - end_left_1);   
-
+    }else{
+        return 0;
     }
 
     files_to_process.shrink_to_fit();

@@ -312,7 +312,8 @@ static const std::vector<Col> data_b_pressure_table_cols = {
 static const std::vector<Col> etf_table_cols = {
     {"Date", 11},
     {"name", 8, 0},
-    {"total_share", 8, 2}
+    {"total_share", 8, 2},
+    {"change", 8, 2, true}
 };
 
 static const std::vector<Col> tseq_data_all_table_cols = {
