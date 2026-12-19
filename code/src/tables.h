@@ -158,8 +158,8 @@ inline const std::vector<Col> signal_table_cols = {
     {"PNET-P", 6, 2, true, true},
     {"pvolume", 16},
     {"pday", 16},
-    {"Bgp", 5,2},
-    {"Sgp", 5,2},
+    {"BSgp", 5,2},
+    // {"Sgp", 5,2},
     {"Pct0", 5, 2, true},
     {"Pct1", 5, 2, true},
     {"Top10", 12},
@@ -358,20 +358,5 @@ static const std::vector<Col> tseq_data_all_table_cols = {
 
     {"Divergence", 20, 0, false, false}
 };
-
-
-static const std::vector<Col> test_table_cols = {
-    {"Date", 11}, 
-    {"Ticks", 5, false}, 
-    {"AM-inflow", 13},
-    {"AM-Buy", 13},
-    {"AM-outflow", 13}, 
-    {"AM-Sale", 13}, 
-    {"PM-inflow", 13},
-    {"PM-Buy", 13},
-    {"PM-outflow", 13}, 
-    {"PM-Sale", 13},
-};
-
 
 #endif // TABLES_H

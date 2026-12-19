@@ -376,10 +376,15 @@ void print_signal(const VectorStats& v_stats) {
                                             + ":" +  format_with_sign(v_stats.price_day_adjacent[3])
                                             + "::" +  format_with_sign(v_stats.price_day_fix);
 
+    // std::string gap_pressure = std::to_string(v_stats.a[0].ps.gap_p_money_b) + "-" 
+    //                             +  std::to_string(v_stats.a[0].ps.gap_p_money_s) 
+    //                             + "=" 
+    //                             + std::to_string(v_stats.a[0].ps.gap_p_money_b - v_stats.a[0].ps.gap_p_money_s) ;                                   
+
     print_next_new(volume_adjacent_up_days, i, cols);                 
     print_next_new(price_adjacent_up_days, i, cols);
-     print_next_new(v_stats.a[0].ps.gap_p_money_b, i, cols);
-      print_next_new(v_stats.a[0].ps.gap_p_money_s, i, cols);
+     print_next_new((v_stats.a[0].ps.gap_p_money_b - v_stats.a[0].ps.gap_p_money_s)/v_stats.a[0].ps.gap_p_money_s, i, cols);
+    //   print_next_new(v_stats.a[0].ps.gap_p_money_s, i, cols);
 
     print_next_new(v_stats.a[0].pct_change_base_925, i, cols);
     print_next_new(v_stats.a[0].pct_change_base_pre, i, cols);
