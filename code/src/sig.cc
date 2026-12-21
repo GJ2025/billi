@@ -43,43 +43,30 @@ int signals_from_metrics(size_t size, const std::vector<DayOutputMetrics>& out_v
 int Check_sub_condition(VectorStats& v_stats){
 
 
-    bool fld = v_stats.price_day_adjacent[0] < 0 && v_stats.volume_day_adjacent[0] > 0;
+    v_stats.fld = v_stats.price_day_adjacent[0] < 0 && v_stats.volume_day_adjacent[0] > 0;
+    v_stats.slz = v_stats.price_day_adjacent[0] > 0 && v_stats.volume_day_adjacent[0] < 0;
+
+    bool fldslz = v_stats.fld || v_stats.slz;
 
     const TradeCategoryStats& a0 = v_stats.a[0];
 
     std::vector<SubCondition> sub_conditions = {
         {
-            v_stats.money_in_and_price_up_nt >=2 ,
+            !fldslz && v_stats.money_in_and_price_up_nt >=2 ,
             "M_IN_NT_UP"
         },
         {
-            !fld && a0.all_netin && a0.pct_change_base_pre < 0 && a0.middle_netin && a0.pct_change_base_925 < 0 &&  v_stats.price_day_adjacent[0] < -3,
-            "will_up"
-        },
-        {
-            !fld && a0.all_netin && a0.pct_change_base_pre < 0,
+            !fldslz && a0.all_netin && a0.pct_change_base_pre < 0,
             "A"
         },
         {
-            !fld && a0.middle_netin && a0.pct_change_base_925 < 0,
+            !fldslz && a0.middle_netin && a0.pct_change_base_925 < 0,
             "M"
         },
-        // {
-        //     !fld && a0.all_netin && a0.pct_change_base_pre < 0 && a0.middle_netin && a0.pct_change_base_925 < 0,
-        //     "abnormal_FULL"
-        // },
-        // {
-        //     v_stats.N.net > 0 &&  v_stats.N.b > v_stats.N.s+1 && a0.pct_change_base_pre < -1.0 &&  a0.pct_change_base_925 < -1.0,
-        //     top10show(v_stats.N)
-        // },
-        // {
-        //     v_stats.N.net > 0 &&  v_stats.N.b > v_stats.N.s+2 && (a0.pct_change_base_pre < 0 ||  a0.pct_change_base_925 < 0),
-        //     top10show(v_stats.N)
-        // }, 
-        // {
-        //     v_stats.N.net > 0  && (a0.pct_change_base_pre < 0 ||  a0.pct_change_base_925 < 0),
-        //     top10show(v_stats.N)
-        // },               
+        {
+            !fldslz &&  (a0.pct_change_base_925 < 0 || a0.pct_change_base_pre < 0) && v_stats.N.b ==10 ,
+            "10"
+        },                
     };
 
 

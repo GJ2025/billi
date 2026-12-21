@@ -251,12 +251,6 @@ struct VectorStats {
     int price_day_fix;
     int volume_day_fix;
 
-    // int volume_shrink_firm = 0;
-    // int volume_grow_firm = 0;
-
-    // int volume_shrink_loose = 0;
-    // int volume_grow_loose = 0;
-
     std::vector<TradeCategoryStats> a;
 
     int money_in_and_price_up_nt = 0;
@@ -264,6 +258,9 @@ struct VectorStats {
     topN N;
     std::vector<std::string> desc;
     std::string file;
+
+    bool fld;
+    bool slz;
 };
 
 
